@@ -35,18 +35,13 @@
  ---------------------------------------------------------------------- */
 
 use Glpi\Plugin\Hooks;
-use GlpiPlugin\Costs\Config as CostsConfig;
-use GlpiPlugin\Costs\Entity as CostsEntity;
-use GlpiPlugin\Costs\EntityProfile;
-use GlpiPlugin\Costs\Task as CostsTask;
-use GlpiPlugin\Costs\Ticket as CostsTicket;
 
-define('PLUGIN_COSTS_VERSION', '5.0.0');
+define('PLUGIN_COSTS_VERSION', '4.0.1');
 // Minimal GLPI version, inclusive
-define("PLUGIN_COSTS_MIN_GLPI", "12.0.0");
+define("PLUGIN_COSTS_MIN_GLPI", "11.0");
 // Maximum GLPI version, exclusive
-define("PLUGIN_COSTS_MAX_GLPI", "12.1.0");
-define("PLUGIN_COSTS_ICON", "ti ti-cash");
+define("PLUGIN_COSTS_MAX_GLPI", "11.9");
+define("PLUGIN_COSTS_ICON", "fa-solid fa-money-bill-wave");
 
 /** @var array $CFG_GLPI */
 global $CFG_GLPI;
@@ -54,15 +49,10 @@ if (!defined('PLUGIN_COSTS_NUMBER_STEP')) {
     define("PLUGIN_COSTS_NUMBER_STEP", 1 / pow(1, $CFG_GLPI["decimal_number"]));
 }
 
-/**
- * plugin_version_costs
- *
- * @return array
- */
-function plugin_version_costs(): array
+function plugin_version_costs()
 {
     return [
-        'name'           => 'Costs',
+        'name'       => 'Costs',
         'version'        => PLUGIN_COSTS_VERSION,
         'author'         => '<a href="https://tic.gal">TICGAL</a>',
         'homepage'       => 'https://tic.gal/en/project/costs-control-plugin-glpi/',
@@ -76,36 +66,31 @@ function plugin_version_costs(): array
     ];
 }
 
-/**
- * plugin_init_costs
- *
- * @return void
- */
-function plugin_init_costs(): void
+function plugin_init_costs()
 {
     /** @var array $PLUGIN_HOOKS */
     global $PLUGIN_HOOKS;
 
     if (Session::haveRight('entity', UPDATE)) {
-        Plugin::registerClass(CostsEntity::class, ['addtabon' => Entity::class]);
+        Plugin::registerClass('PluginCostsEntity', ['addtabon' => 'Entity']);
     }
     if (Session::haveRightsOr("config", [READ, UPDATE])) {
-        Plugin::registerClass(CostsConfig::class, ['addtabon' => Config::class]);
+        Plugin::registerClass('PluginCostsConfig', ['addtabon' => 'Config']);
         $PLUGIN_HOOKS[Hooks::CONFIG_PAGE]['costs'] = 'front/config.form.php';
     }
 
     $PLUGIN_HOOKS[Hooks::PRE_ITEM_UPDATE]['costs'] = [
-        Ticket::class     => [CostsTicket::class, 'ticketUpdate'],
-        TicketTask::class => [CostsTask::class, 'preTaskUpdate'],
+        'Ticket' => ['PluginCostsTicket', 'ticketUpdate'],
+        'TicketTask' => ['PluginCostsTask', 'preTaskUpdate'],
     ];
-    $PLUGIN_HOOKS[Hooks::POST_ITEM_FORM]['costs'] = [CostsTicket::class, 'postItemForm'];
+    $PLUGIN_HOOKS[Hooks::POST_ITEM_FORM]['costs'] = ['PluginCostsTicket', 'postItemForm'];
     $PLUGIN_HOOKS[Hooks::ITEM_ADD]['costs'] = [
-        Ticket::class     => [CostsTicket::class, 'ticketAdd'],
-        TicketTask::class => [CostsTask::class, 'taskAdd'],
+        'Ticket' => ['PluginCostsTicket', 'ticketAdd'],
+        'TicketTask' => ['PluginCostsTask', 'taskAdd'],
     ];
     $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['costs'] = [
-        TicketTask::class => [CostsTask::class, 'taskPurge'],
-        Profile::class    => [EntityProfile::class, 'cleanForProfile'],
-        Entity::class     => [CostsEntity::class, 'cleanForEntity'],
+        'TicketTask' => ['PluginCostsTask', 'taskPurge'],
+        'Profile' => ['PluginCostsEntityProfile', 'cleanForProfile'],
+        'Entity' => ['PluginCostsEntity', 'cleanForEntity'],
     ];
 }

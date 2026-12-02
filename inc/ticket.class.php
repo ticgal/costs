@@ -79,26 +79,16 @@ class PluginCostsTicket extends CommonDBTM
     }
 
     /**
-     * deleteOldCosts
+     * Remove the billable flag of a purged ticket (ITEM_PURGE hook)
      *
-     * @param  mixed $ID
+     * The ticket costs themselves are removed by the core.
+     *
+     * @param  Ticket $ticket
      * @return void
      */
-    public static function deleteOldCosts($ID): void
+    public static function cleanForTicket(Ticket $ticket): void
     {
-        /** @var \DBmysql $DB */
-        global $DB;
-
-        $query = [
-            'FROM' => self::getTable(),
-            'WHERE' => [
-                'tickets_id' => $ID,
-            ],
-        ];
-        foreach ($DB->request($query) as $id => $row) {
-            $DB->delete('glpi_ticketcosts', ['id' => $row['costs_id']]);
-            $DB->delete(self::getTable(), ['id' => $row['id']]);
-        }
+        (new self())->deleteByCriteria(['tickets_id' => $ticket->getID()], true);
     }
 
     /**
@@ -135,9 +125,12 @@ class PluginCostsTicket extends CommonDBTM
             return true;
         } else {
             $ticket = new Ticket();
-            $ticket->getFromDB($ticket_id);
+            if (!$ticket->getFromDB($ticket_id)) {
+                $this->fields = ['billable' => 0];
+                return false;
+            }
             $cost_config = new PluginCostsEntity();
-            $cost_config->getFromDBByEntity($ticket->fields['entities_id']);
+            $cost_config->getFromDBByEntity((int) $ticket->fields['entities_id']);
             if ($cost_config->fields['inheritance']) {
                 $parent_id = PluginCostsEntity::getConfigID($ticket->fields['entities_id']);
                 $cost_config->getFromDB($parent_id);
@@ -188,10 +181,14 @@ class PluginCostsTicket extends CommonDBTM
                 if ($item->canUpdate()) {
                     $ticket_id = $item->getID();
                     if ($ticket_id == 0) {
+                        // The ticket template preview has no input/fields: fall back to the active entity
+                        $entities_id = (int) ($item->input['entities_id']
+                            ?? $item->fields['entities_id']
+                            ?? Session::getActiveEntity());
                         $cost_config = new PluginCostsEntity();
-                        $cost_config->getFromDBByEntity($item->input['entities_id']);
+                        $cost_config->getFromDBByEntity($entities_id);
                         if ($cost_config->fields['inheritance']) {
-                            $parent_id = PluginCostsEntity::getConfigID($item->fields['entities_id']);
+                            $parent_id = PluginCostsEntity::getConfigID($entities_id);
                             $cost_config->getFromDB($parent_id);
                         }
                         $billable = $cost_config->fields['auto_cost'];

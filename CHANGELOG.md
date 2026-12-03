@@ -6,7 +6,7 @@ The cost plugin for GLPI
 ### Bugs
 - Previewing a ticket template no longer fails with an SQL error caused by an empty entity.
 - Cost amounts accept decimals again in the entity costs tab.
-- Changing the technician of a done task uses the rate of the new technician.
+- Completing a task while changing its technician uses the rate of the new technician.
 - Updating a task without sending its status, or a task without technician, no longer raises errors.
 - Cost settings are no longer created for entities that do not exist.
 - Deleting a ticket also removes its billable setting.

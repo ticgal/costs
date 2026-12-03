@@ -9,7 +9,6 @@ parameters:
         - front
         - inc
         - report
-        - src
         - hook.php
         - setup.php
     excludePaths:

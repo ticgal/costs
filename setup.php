@@ -36,17 +36,17 @@
 
 use Glpi\Plugin\Hooks;
 
-define('PLUGIN_COSTS_VERSION', '4.0.1');
+define('PLUGIN_COSTS_VERSION', '4.0.2');
 // Minimal GLPI version, inclusive
-define("PLUGIN_COSTS_MIN_GLPI", "11.0");
+define("PLUGIN_COSTS_MIN_GLPI", "11.0.0");
 // Maximum GLPI version, exclusive
-define("PLUGIN_COSTS_MAX_GLPI", "11.9");
+define("PLUGIN_COSTS_MAX_GLPI", "11.0.99");
 define("PLUGIN_COSTS_ICON", "fa-solid fa-money-bill-wave");
 
 /** @var array $CFG_GLPI */
 global $CFG_GLPI;
 if (!defined('PLUGIN_COSTS_NUMBER_STEP')) {
-    define("PLUGIN_COSTS_NUMBER_STEP", 1 / pow(1, $CFG_GLPI["decimal_number"]));
+    define("PLUGIN_COSTS_NUMBER_STEP", 1 / pow(10, (int) $CFG_GLPI["decimal_number"]));
 }
 
 function plugin_version_costs()
@@ -89,6 +89,7 @@ function plugin_init_costs()
         'TicketTask' => ['PluginCostsTask', 'taskAdd'],
     ];
     $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['costs'] = [
+        'Ticket' => ['PluginCostsTicket', 'cleanForTicket'],
         'TicketTask' => ['PluginCostsTask', 'taskPurge'],
         'Profile' => ['PluginCostsEntityProfile', 'cleanForProfile'],
         'Entity' => ['PluginCostsEntity', 'cleanForEntity'],

@@ -87,6 +87,12 @@ class PluginCostsEntity extends CommonDBTM
         /** @var \DBmysql $DB */
         global $DB;
 
+        // Never create settings for an entity that does not exist; callers get the defaults
+        if ($entities_id < 0 || !countElementsInTable(Entity::getTable(), ['id' => $entities_id])) {
+            $this->getEmpty();
+            return false;
+        }
+
         $req = $DB->request(['FROM' => self::getTable(), 'WHERE' => ['entities_id' => $entities_id]]);
 
         if (count($req)) {
@@ -100,7 +106,9 @@ class PluginCostsEntity extends CommonDBTM
             } else {
                 $id = $this->add(['entities_id' => $entities_id]);
             }
-            $this->getFromDB($id);
+            if (!$id || !$this->getFromDB($id)) {
+                $this->getEmpty();
+            }
             return false;
         }
     }

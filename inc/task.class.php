@@ -71,11 +71,11 @@ class PluginCostsTask extends CommonDBTM
 
                     $entity_profile = new PluginCostsEntityProfile();
                     $user = new User();
-                    $user->getFromDB($task->fields['users_id_tech']);
+                    $user->getFromDB((int) $task->fields['users_id_tech']);
                     if (
                         $entity_profile->getFromDBByCrit([
                             'entities_id' => $cost_config->fields['entities_id'],
-                            'profiles_id' => $user->fields['profiles_id'],
+                            'profiles_id' => (int) ($user->fields['profiles_id'] ?? 0),
                         ])
                     ) {
                         $cost_time = $entity_profile->fields['time_cost'];
@@ -131,7 +131,7 @@ class PluginCostsTask extends CommonDBTM
             $ticket = new Ticket();
             $ticket->getFromDB($task->fields['tickets_id']);
 
-            if ($task->input['state'] == Planning::DONE) {
+            if (($task->input['state'] ?? $task->fields['state']) == Planning::DONE) {
                 if (isset($task->input['is_private'])) {
                     $is_private = $task->input['is_private'];
                 } else {
@@ -166,11 +166,12 @@ class PluginCostsTask extends CommonDBTM
 
                 $entity_profile = new PluginCostsEntityProfile();
                 $user = new User();
-                $user->getFromDB($task->fields['users_id_tech']);
+                // Rate of the technician that will own the task after this update
+                $user->getFromDB((int) $users_id_tech);
                 if (
                     $entity_profile->getFromDBByCrit([
                         'entities_id' => $cost_config->fields['entities_id'],
-                        'profiles_id' => $user->fields['profiles_id'],
+                        'profiles_id' => (int) ($user->fields['profiles_id'] ?? 0),
                     ])
                 ) {
                     $cost_time = $entity_profile->fields['time_cost'];

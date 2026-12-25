@@ -29,3 +29,15 @@ msgstr ""
 #: templates/config.html.twig:63
 msgid "Add task description on cost"
 msgstr ""
+
+#: src/Entity.php
+msgid "Tickets with costs"
+msgstr ""
+
+#: src/Entity.php
+msgid "Billable tickets only"
+msgstr ""
+
+#: src/Entity.php
+msgid "All tickets"
+msgstr ""

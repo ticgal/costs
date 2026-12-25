@@ -182,11 +182,11 @@ class EntityProfile extends CommonDBRelation
             echo "</td>";
             echo "<td>" . htmlescape(__('Fixed cost')) . "</td>";
             echo "<td>";
-            Dropdown::showNumber('fixed_cost', ['step' => PLUGIN_COSTS_NUMBER_STEP,'rand' => $rand,'toadd' => [0 => Dropdown::EMPTY_VALUE], 'max' => 1000]);
+            echo "<input type='number' name='fixed_cost' min='0' value='0' size='5' step='" . htmlescape((string) PLUGIN_COSTS_NUMBER_STEP) . "'>";
             echo "</td>";
             echo "<td>" . htmlescape(__('Time cost')) . "</td>";
             echo "<td>";
-            Dropdown::showNumber('time_cost', ['step' => PLUGIN_COSTS_NUMBER_STEP,'rand' => $rand,'toadd' => [0 => Dropdown::EMPTY_VALUE], 'max' => 1000]);
+            echo "<input type='number' name='time_cost' min='0' value='0' size='5' step='" . htmlescape((string) PLUGIN_COSTS_NUMBER_STEP) . "'>";
             echo "</td>";
             echo "<td class='center'>";
             echo "<input type='submit' name='add' value=\"" . htmlescape(_sx('button', 'Add')) . "\" class='btn btn-primary'>";

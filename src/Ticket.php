@@ -85,6 +85,19 @@ class Ticket extends CommonDBTM
     }
 
     /**
+     * Remove the billable flag of a purged ticket (ITEM_PURGE hook)
+     *
+     * The ticket costs themselves are removed by the core.
+     *
+     * @param  \Ticket $ticket
+     * @return void
+     */
+    public static function cleanForTicket(\Ticket $ticket): void
+    {
+        (new self())->deleteByCriteria(['tickets_id' => $ticket->getID()], true);
+    }
+
+    /**
      * isBillable
      *
      * @param  int $ticket_id
@@ -120,12 +133,7 @@ class Ticket extends CommonDBTM
                 $this->fields = ['billable' => 0];
                 return false;
             }
-            $cost_config = new Entity();
-            $cost_config->getFromDBByEntity($ticket->fields['entities_id']);
-            if ($cost_config->fields['inheritance']) {
-                $parent_id = Entity::getConfigID($ticket->fields['entities_id']);
-                $cost_config->getFromDB($parent_id);
-            }
+            $cost_config = Entity::getEffective((int) $ticket->fields['entities_id']);
             $DB->insert(self::getTable(), [
                 'tickets_id'    => $ticket_id,
                 'billable'      => $cost_config->fields['auto_cost'],
@@ -154,12 +162,10 @@ class Ticket extends CommonDBTM
                 if ($item->canUpdate()) {
                     $ticket_id = $item->getID();
                     if ($item->isNewItem()) {
-                        $cost_config = new Entity();
-                        $cost_config->getFromDBByEntity((int) $item->fields['entities_id']);
-                        if ($cost_config->fields['inheritance']) {
-                            $parent_id = Entity::getConfigID((int) $item->fields['entities_id']);
-                            $cost_config->getFromDB($parent_id);
-                        }
+                        // The ticket template preview has no input or fields: fall back to the active entity
+                        $cost_config = Entity::getEffective((int) ($item->input['entities_id']
+                            ?? $item->fields['entities_id']
+                            ?? Session::getActiveEntity()));
                         $billable = $cost_config->fields['auto_cost'];
                     } else {
                         $cost_ticket = new self();
@@ -189,12 +195,7 @@ class Ticket extends CommonDBTM
         if (array_key_exists('cost_billable', $ticket->input) && self::canSetBillable($ticket)) {
             $billable = (int) (bool) $ticket->input['cost_billable'];
         } else {
-            $cost_config = new Entity();
-            $cost_config->getFromDBByEntity((int) $ticket->fields['entities_id']);
-            if ($cost_config->fields['inheritance']) {
-                $parent_id = Entity::getConfigID((int) $ticket->fields['entities_id']);
-                $cost_config->getFromDB($parent_id);
-            }
+            $cost_config = Entity::getEffective((int) $ticket->fields['entities_id']);
             $billable = $cost_config->fields['auto_cost'];
         }
         $cost_ticket = new self();

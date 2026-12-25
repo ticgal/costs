@@ -41,7 +41,7 @@ use GlpiPlugin\Costs\EntityProfile;
 use GlpiPlugin\Costs\Task as CostsTask;
 use GlpiPlugin\Costs\Ticket as CostsTicket;
 
-define('PLUGIN_COSTS_VERSION', '5.0.0');
+define('PLUGIN_COSTS_VERSION', '5.1.0-beta1');
 // Minimal GLPI version, inclusive
 define("PLUGIN_COSTS_MIN_GLPI", "12.0.0");
 // Maximum GLPI version, exclusive
@@ -51,7 +51,7 @@ define("PLUGIN_COSTS_ICON", "ti ti-cash");
 /** @var array $CFG_GLPI */
 global $CFG_GLPI;
 if (!defined('PLUGIN_COSTS_NUMBER_STEP')) {
-    define("PLUGIN_COSTS_NUMBER_STEP", 1 / pow(1, $CFG_GLPI["decimal_number"]));
+    define("PLUGIN_COSTS_NUMBER_STEP", 1 / pow(10, (int) $CFG_GLPI["decimal_number"]));
 }
 
 /**
@@ -104,6 +104,7 @@ function plugin_init_costs(): void
         TicketTask::class => [CostsTask::class, 'taskAdd'],
     ];
     $PLUGIN_HOOKS[Hooks::ITEM_PURGE]['costs'] = [
+        Ticket::class     => [CostsTicket::class, 'cleanForTicket'],
         TicketTask::class => [CostsTask::class, 'taskPurge'],
         Profile::class    => [EntityProfile::class, 'cleanForProfile'],
         Entity::class     => [CostsEntity::class, 'cleanForEntity'],

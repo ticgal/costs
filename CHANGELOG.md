@@ -4,6 +4,18 @@ The cost plugin for GLPI
 
 ## [Unreleased]
 
+### Features
+- Costs can be recorded on all tickets, not only on billable ones, with the new "Tickets with costs" setting of each entity.
+
+### Bugs
+- Cost amounts accept decimals again in the entity costs tab, also in the rates of each profile.
+- Changing the technician of a task that already has a cost uses the rate of the new technician.
+- Rates with only a fixed cost are recorded.
+- Updating a done task without sending its status also updates its cost.
+- Previewing a ticket template no longer fails with an SQL error caused by an empty entity.
+- Cost settings are no longer created for entities that do not exist.
+- Deleting a ticket also removes its billable setting.
+
 ## [5.0.0] - 2026-11-05
 _Includes the security fixes from 4.0.1._
 

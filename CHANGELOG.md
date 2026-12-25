@@ -4,6 +4,9 @@ The cost plugin for GLPI
 
 ## [Unreleased]
 
+### Bugs
+- The licence shown in the plugin list and in the source files is the GNU AGPL, as in the LICENSE file.
+
 ## [5.0.0] - 2026-11-05
 _Includes the security fixes from 4.0.1._
 

@@ -22,3 +22,15 @@ msgstr "Facturable"
 #: templates/config.html.twig:63
 msgid "Add task description on cost"
 msgstr "Añadir la descripción de la tarea en el coste"
+
+#: src/Entity.php
+msgid "Tickets with costs"
+msgstr "Peticiones con costes"
+
+#: src/Entity.php
+msgid "Billable tickets only"
+msgstr "Solo peticiones facturables"
+
+#: src/Entity.php
+msgid "All tickets"
+msgstr "Todas las peticiones"

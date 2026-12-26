@@ -50,7 +50,7 @@ if (isset($_POST["plugin_cost_update"])) {
     $cost_config->check($id, UPDATE);
 
     $input = ['id' => $id];
-    foreach (['fixed_cost', 'time_cost', 'cost_private', 'auto_cost', 'inheritance'] as $field) {
+    foreach (['fixed_cost', 'time_cost', 'cost_private', 'auto_cost', 'all_tickets', 'inheritance'] as $field) {
         if (isset($_POST[$field])) {
             $input[$field] = $_POST[$field];
         }

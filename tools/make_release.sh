@@ -151,6 +151,7 @@ FILES_TO_DELETE=(
     "phpstan.neon"
     "composer.lock"
     ".composer.hash"
+    "phpunit.xml"
     "phpunit.xml.dist"
     "locales/localazy*"
     "RoboFile.php"

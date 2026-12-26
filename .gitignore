@@ -1,6 +1,7 @@
 /public/vendor
 /vendor
 composer.lock
+/.phpunit.cache
 # Local-only docs (TICGAL remote): plans, audit reports, testing
 docs/*
 !docs/manual/

@@ -85,6 +85,20 @@ class Entity extends CommonDBTM
     }
 
     /**
+     * {@inheritdoc}
+     */
+    public function getEmpty(): bool
+    {
+        $is_loaded = parent::getEmpty();
+        // GLPI leaves numbers as an empty text
+        foreach (['entities_id', 'fixed_cost', 'time_cost', 'cost_private', 'auto_cost', 'all_tickets', 'inheritance'] as $field) {
+            $this->fields[$field] = 0;
+        }
+
+        return $is_loaded;
+    }
+
+    /**
      * getFromDBByEntity
      *
      * @param  int $entities_id
@@ -94,6 +108,12 @@ class Entity extends CommonDBTM
     {
         /** @var \DBmysql $DB */
         global $DB;
+
+        // Never create settings for an entity that does not exist; callers get the defaults
+        if ($entities_id < 0 || !countElementsInTable(\Entity::getTable(), ['id' => $entities_id])) {
+            $this->getEmpty();
+            return false;
+        }
 
         $req = $DB->request(['FROM' => self::getTable(), 'WHERE' => ['entities_id' => $entities_id]]);
 
@@ -108,9 +128,28 @@ class Entity extends CommonDBTM
             } else {
                 $id = $this->add(['entities_id' => $entities_id]);
             }
-            $this->getFromDB($id);
+            if (!$id || !$this->getFromDB($id)) {
+                $this->getEmpty();
+            }
             return false;
         }
+    }
+
+    /**
+     * Settings that apply to an entity: its own, or those of the parent it inherits from
+     *
+     * @param  int $entities_id
+     * @return self
+     */
+    public static function getEffective(int $entities_id): self
+    {
+        $config = new self();
+        $config->getFromDBByEntity($entities_id);
+        if ($config->fields['inheritance']) {
+            $config->getFromDB(self::getConfigID($entities_id));
+        }
+
+        return $config;
     }
 
     /**
@@ -170,6 +209,11 @@ class Entity extends CommonDBTM
             $out .= "<td>" . htmlescape(__('Auto billable ticket')) . "</td><td>";
             $out .= $inherited(Dropdown::getYesNo($cost_config->fields['auto_cost']));
             $out .= "</td></tr>\n";
+
+            $out .= "<tr class='tab_bg_1'>";
+            $out .= "<td>" . htmlescape(__('Tickets with costs', 'costs')) . "</td><td>";
+            $out .= $inherited(self::getScopes()[(int) $cost_config->fields['all_tickets']]);
+            $out .= "</td></tr>\n";
         } else {
             $out .= "<tr class='tab_bg_1'>";
             $out .= "<td>" . htmlescape(__('Fixed cost')) . "</td><td>";
@@ -191,6 +235,14 @@ class Entity extends CommonDBTM
             $out .= "<tr class='tab_bg_1'>";
             $out .= "<td>" . htmlescape(__('Auto billable ticket')) . "</td><td>";
             $out .= Dropdown::showYesNo("auto_cost", $cost_config->fields['auto_cost'], -1, ['display' => false]);
+            $out .= "</td></tr>\n";
+
+            $out .= "<tr class='tab_bg_1'>";
+            $out .= "<td>" . htmlescape(__('Tickets with costs', 'costs')) . "</td><td>";
+            $out .= Dropdown::showFromArray("all_tickets", self::getScopes(), [
+                'value'   => (int) $cost_config->fields['all_tickets'],
+                'display' => false,
+            ]);
             $out .= "</td></tr>\n";
         }
 
@@ -215,6 +267,19 @@ class Entity extends CommonDBTM
     }
 
     /**
+     * Choices of the "Tickets with costs" setting, by value of the all_tickets field
+     *
+     * @return array<int,string>
+     */
+    private static function getScopes(): array
+    {
+        return [
+            0 => __('Billable tickets only', 'costs'),
+            1 => __('All tickets', 'costs'),
+        ];
+    }
+
+    /**
      * Only the cost settings can be changed: the row stays attached to its entity.
      *
      * {@inheritdoc}
@@ -231,7 +296,7 @@ class Entity extends CommonDBTM
                 $input[$field] = (float) $input[$field];
             }
         }
-        foreach (['cost_private', 'auto_cost', 'inheritance'] as $field) {
+        foreach (['cost_private', 'auto_cost', 'all_tickets', 'inheritance'] as $field) {
             if (isset($input[$field])) {
                 $input[$field] = (int) (bool) $input[$field];
             }
@@ -306,6 +371,7 @@ class Entity extends CommonDBTM
                 `time_cost` float NOT NULL default '0',
                 `cost_private` tinyint NOT NULL DEFAULT '0',
                 `auto_cost` tinyint NOT NULL DEFAULT '0',
+                `all_tickets` tinyint NOT NULL DEFAULT '0',
                 `inheritance` tinyint NOT NULL DEFAULT '0',
                 PRIMARY KEY (id),
                 KEY entities_id (entities_id)
@@ -320,6 +386,11 @@ class Entity extends CommonDBTM
             if (!$DB->fieldExists($table, 'inheritance')) {
                 $migration->displayMessage("Upgrading $table");
                 $migration->addField($table, 'inheritance', 'boolean');
+                $migration->migrationOneTable($table);
+            }
+            if (!$DB->fieldExists($table, 'all_tickets')) {
+                $migration->displayMessage("Upgrading $table");
+                $migration->addField($table, 'all_tickets', 'boolean', ['after' => 'auto_cost']);
                 $migration->migrationOneTable($table);
             }
         }
